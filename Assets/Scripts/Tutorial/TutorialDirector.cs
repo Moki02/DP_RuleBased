@@ -18,7 +18,14 @@
 //   maze      some time outside the hub                             (unlocks the maze)
 //   map       open the map (M)                                      (unlocks the map)
 //   return    back into the hub (banks the water)
-//   build     open Build and Skills (Tab)                           (unlocks Build and Skills)
+//   build     buy the first Build upgrade (GameBalance > Tutorial Build Upgrade, W1 Greased
+//             Handle)                                               (unlocks Build and Skills)
+//   skill     learn the first skill (GameBalance > Tutorial Skill Upgrade, E1 Salakot)
+// The two purchase steps GIVE the upgrade's price as Clean Storage when they start (once per
+// game), allow only that one card to be bought, and walk the player through it: open the menu
+// (Tab), click the page tab, click the card, click Buy. The tab, card and button pulse.
+// While the Tab menu is open the guidance moves to the bottom panel, so the tutorial never
+// covers the tabs or the cards it is pointing at.
 // A step that can't be done right now (dry pump, empty storage ...) passes by itself, and
 // after GameBalance > Tutorial Stuck Seconds on one step the card offers K to skip it.
 // Build and Skills also unlock at the first dawn, so a player who spends the first night
@@ -26,7 +33,8 @@
 //
 // SIDE LESSONS (once each, the first time it happens): dusk warning, lockdown, dehydrated,
 // sick, first room, room door, valve grate, banking, zone 2 turning, Calamity, drought
-// stage, and the first Thunderstorm / Heatwave / Calm day.
+// stage, and the first Thunderstorm / Heatwave / Calm day. "outro" is the send-off card
+// shown once when the last main step is done.
 // FIRST COLLAPSE: a screen with what was lost, what was kept and what to do next time.
 //
 // The clock never stops for the tutorial. If night falls during the gate steps, the
@@ -113,10 +121,11 @@ namespace TheLastDrop
         int bankCount;
         GameEventType? lastEvent;
         string guideOverride;
+        bool justFinished;
         float guideOverrideLeft;
 
         // What is on screen now (texts are only rebuilt when these change).
-        string shownObjective, shownCard, shownGuide;
+        string shownObjective, shownCard, shownGuide, purchaseTargetsFor;
         bool deathOpen;
         float targetRetry;
         readonly List<GameObject> targets = new List<GameObject>();
@@ -157,6 +166,7 @@ namespace TheLastDrop
             TutorialGate.FeatureCheck = Flow.Allows;
             TutorialGate.EasyMinigameCheck = IsEasyMinigame;
             TutorialGate.Blocked = ShowBlocked;
+            TutorialGate.BuyCheck = AllowsBuy;
         }
 
         void Start()
@@ -199,6 +209,7 @@ namespace TheLastDrop
             TutorialGate.FeatureCheck = null;
             TutorialGate.EasyMinigameCheck = null;
             TutorialGate.Blocked = null;
+            TutorialGate.BuyCheck = null;
         }
 
         void HookValveGame()
@@ -289,13 +300,81 @@ namespace TheLastDrop
                 CannotBeDone = () => gameMenu == null && mapScreen == null
             });
             Flow.Add(new TutorialStep { Id = "return", IsDone = () => AtHub });
-            Flow.Add(new TutorialStep
-            {
-                Id = "build", Unlocks = TutorialFeature.BuildSkills,
-                IsDone = () => gameMenu != null && gameMenu.IsOpen && gameMenu.Memory.Current != MenuPage.Map,
-                CannotBeDone = () => gameMenu == null || UpgradeManager.Instance == null
-            });
+            Flow.Add(PurchaseStep("build", () => BuildUpgradeId, TutorialFeature.BuildSkills));
+            Flow.Add(PurchaseStep("skill", () => SkillUpgradeId, TutorialFeature.None));
         }
+
+        // A guided first purchase: gives the price once, then waits until the upgrade is owned.
+        TutorialStep PurchaseStep(string id, Func<string> upgradeId, TutorialFeature unlocks) => new TutorialStep
+        {
+            Id = id, Unlocks = unlocks,
+            OnEnter = () => GiftPrice(id, upgradeId()),
+            IsDone = () => Logic != null && Logic.Owns(upgradeId()),
+            // Never trap the player: no menu, an unknown id, or a card that can't be bought at all.
+            CannotBeDone = () =>
+            {
+                if (gameMenu == null || Logic == null || Logic.Get(upgradeId()) == null) return true;
+                var state = Logic.GetCard(upgradeId()).State;
+                return state == CardState.Locked || state == CardState.NeedsBiggerStorage;
+            }
+        };
+
+        string BuildUpgradeId => balance != null && !string.IsNullOrWhiteSpace(balance.tutorialBuildUpgrade) ? balance.tutorialBuildUpgrade.Trim() : "W1";
+        string SkillUpgradeId => balance != null && !string.IsNullOrWhiteSpace(balance.tutorialSkillUpgrade) ? balance.tutorialSkillUpgrade.Trim() : "E1";
+
+        /// <summary>The upgrade the current purchase step asks for (null on other steps).</summary>
+        string PurchaseTarget(TutorialStep step) =>
+            step == null ? null : step.Id == "build" ? BuildUpgradeId : step.Id == "skill" ? SkillUpgradeId : null;
+
+        static bool IsPurchaseStep(TutorialStep step) => step != null && (step.Id == "build" || step.Id == "skill");
+
+        // Gives the upgrade's price as Clean Storage, once per game (the "gift.<step>" mark is saved).
+        void GiftPrice(string stepId, string upgradeId)
+        {
+            string mark = "gift." + stepId;
+            if (Flow.HasSeen(mark) || Logic == null) return;
+            var info = Logic.Get(upgradeId);
+            if (info == null || Logic.Owns(upgradeId)) return;
+            Flow.MarkSeen(mark);
+            float cost = Logic.CostOf(info);
+            Logic.AddStored(cost); // never past the cap; the cap is at least the price (else the step passes)
+            SimpleHud.Toast(texts.giftToast.Replace("{litres}", F(cost, "0")).Replace("{name}", info.Name), 3f);
+        }
+
+        // While the purchase step's card is open and short of water (the gift was drunk at the
+        // tap, or evaporated), top it back up so the step can always be finished.
+        void KeepPurchaseAffordable()
+        {
+            var step = Flow.Current;
+            string id = PurchaseTarget(step);
+            if (id == null || Flow.ShowingDone || Logic == null || gameMenu == null || !gameMenu.IsOpen) return;
+            var card = Logic.GetCard(id);
+            if (card.State == CardState.ShortOfWater) Logic.AddStored(card.ShortBy + 0.01f);
+        }
+
+        /// <summary>TutorialGate.AllowsBuy: during a purchase step only its card can be bought.</summary>
+        bool AllowsBuy(string upgradeId)
+        {
+            string target = PurchaseTarget(Flow.Current);
+            return target == null || string.Equals(upgradeId, target, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Which part of a purchase the player is on: away from the hub, menu closed (null = the
+        // step's own words), wrong page, card not selected yet, or ready to click Buy.
+        string PurchaseVariant(string stepId, string upgradeId, MenuPage page)
+        {
+            if (gameMenu == null) return null;
+            bool canBuyHere = UpgradeManager.Instance != null && UpgradeManager.Instance.CanBuyHere;
+            if (!canBuyHere) return stepId + ".away";
+            if (!gameMenu.IsOpen) return null;
+            if (gameMenu.Memory.Current != page) return stepId + ".page";
+            if (!string.Equals(gameMenu.SelectedId, upgradeId, StringComparison.OrdinalIgnoreCase)) return stepId + ".card";
+            return stepId + ".buy";
+        }
+
+        /// <summary>True while the Tab menu is open in a way the top / left tutorial panels would cover.</summary>
+        bool MenuCovers(TutorialStep step) =>
+            gameMenu != null && gameMenu.IsOpen && (gameMenu.Memory.Current != MenuPage.Map || IsPurchaseStep(step));
 
         /// <summary>A different objective line while a step waits on something (night, an empty basin ...). Null = the step's own.</summary>
         string ObjectiveVariant(TutorialStep step)
@@ -309,6 +388,8 @@ namespace TheLastDrop
                 case "gatePour": return IsNight ? "gatePour.night" : null;
                 case "valve": return IsNight ? "valve.night" : null;
                 case "maze": return IsNight ? "maze.night" : AtHub ? "maze.go" : null;
+                case "build": return PurchaseVariant("build", BuildUpgradeId, MenuPage.Build);
+                case "skill": return PurchaseVariant("skill", SkillUpgradeId, MenuPage.Skills);
             }
             return null;
         }
@@ -337,6 +418,8 @@ namespace TheLastDrop
             Lesson("weather.storm", () => lastEvent == GameEventType.Thunderstorm);
             Lesson("weather.heat", () => lastEvent == GameEventType.Heatwave);
             Lesson("weather.calm", () => lastEvent == GameEventType.Calm);
+            // The send-off, once the last main step is done (and the Tab menu is closed).
+            Flow.AddLesson(new TutorialLesson { Id = "outro", Trigger = () => justFinished, Seconds = 10f });
         }
 
         void Lesson(string id, Func<bool> trigger, Func<bool> done = null) =>
@@ -349,13 +432,17 @@ namespace TheLastDrop
             HookValveGame();
             TrackFacts();
 
+            KeepPurchaseAffordable();
+
             bool cardVisible = CardCanShow();
+            // The card hides while the Tab menu covers the screen: side lessons wait until it closes.
+            bool cardShown = cardVisible && !MenuCovers(Flow.Current);
             // Real time, but nothing moves on while the game is frozen (pause, collapse, start card).
-            Flow.Tick(Time.timeScale > 0f ? Time.unscaledDeltaTime : 0f, cardVisible);
+            Flow.Tick(Time.timeScale > 0f ? Time.unscaledDeltaTime : 0f, cardShown);
 
             // Stuck on a step: K skips it.
             var kb = Keyboard.current;
-            if (cardVisible && Flow.IsStuck && kb != null && kb[skipStepKey].wasPressedThisFrame) Flow.SkipStep();
+            if (cardShown && Flow.IsStuck && kb != null && kb[skipStepKey].wasPressedThisFrame) Flow.SkipStep();
 
             if (deathOpen && Game_Manager.instance != null &&
                 Game_Manager.instance.currentGameState == Game_Manager.GameState.Exploring)
@@ -399,18 +486,30 @@ namespace TheLastDrop
             var lesson = Flow.CurrentLesson;
             var gm = Game_Manager.instance;
 
+            // While the Tab menu is open, the top objective line would sit on the page tabs and the
+            // left card on the first card column: the objective moves to the bottom guide panel
+            // instead and the card waits until the menu closes.
+            bool overMenu = cardVisible && MenuCovers(step);
+
             // Objective line.
             string objId = null;
             if (step != null && cardVisible)
                 objId = ObjectiveVariant(step) ?? step.Id;
-            SetObjective(objId);
+            SetObjective(overMenu ? null : objId);
+
+            // The purchase steps pulse the tab, card or button the objective names.
+            if (IsPurchaseStep(step) && !Flow.ShowingDone && objId != purchaseTargetsFor)
+            {
+                purchaseTargetsFor = objId;
+                CollectTargets(step.Id);
+            }
 
             // Done tick.
             SetActive(view.doneBadge, cardVisible && Flow.ShowingDone);
 
             // Card: a side lesson takes it; otherwise the main step's card.
             string cardId = null;
-            if (cardVisible)
+            if (cardVisible && !overMenu)
             {
                 if (lesson != null) cardId = lesson.Id;
                 else if (step != null && !Flow.ShowingDone) cardId = step.Id;
@@ -418,15 +517,20 @@ namespace TheLastDrop
             SetCard(cardId);
             if (view.stuckText != null)
             {
-                bool stuck = cardVisible && lesson == null && Flow.IsStuck;
+                bool stuck = cardVisible && !overMenu && lesson == null && Flow.IsStuck;
                 SetActive(view.stuckText.gameObject, stuck);
             }
 
-            // Guide under the guided first valve minigame.
-            string guideId = null;
+            // Bottom guide: hints under the guided first valve minigame, or the objective over the menu.
             if (ValveTimingGame.IsPlaying && step != null && step.Id == "valve" && !deathOpen)
-                guideId = guideOverride ?? "valve.play";
-            SetGuide(guideId);
+            {
+                string guideId = guideOverride ?? "valve.play";
+                SetGuide(guideId, texts.Get(guideId).card);
+            }
+            else if (overMenu && objId != null && !Flow.ShowingDone)
+                SetGuide("objective:" + objId, texts.Get(objId).objective);
+            else
+                SetGuide(null, null);
 
             // Skip tutorial while the pause menu is open.
             if (view.skipButton != null)
@@ -452,11 +556,11 @@ namespace TheLastDrop
             if (view.cardText != null) view.cardText.text = text ?? "";
         }
 
-        void SetGuide(string id)
+        void SetGuide(string key, string rawText)
         {
-            if (id == shownGuide) return;
-            shownGuide = id;
-            string text = id != null ? Format(texts.Get(id).card) : null;
+            if (key == shownGuide) return;
+            shownGuide = key;
+            string text = key != null ? Format(rawText) : null;
             SetActive(view.guidePanel, !string.IsNullOrEmpty(text));
             if (view.guideText != null) view.guideText.text = text ?? "";
         }
@@ -496,8 +600,9 @@ namespace TheLastDrop
         void OnStepStarted(TutorialStep step)
         {
             targetRetry = 0f;
+            purchaseTargetsFor = null;
             CollectTargets(step.Id);
-            shownCard = shownObjective = "\u0000"; // force a redraw
+            shownCard = shownObjective = shownGuide = "\u0000"; // force a redraw
         }
 
         void OnStepCompleted(TutorialStep step)
@@ -510,6 +615,7 @@ namespace TheLastDrop
 
         void OnFinished()
         {
+            justFinished = true; // shows the "outro" card once (not when a finished save loads)
             outline.Clear();
             SkipNextNewGame = true;
             HideAll();
@@ -588,9 +694,35 @@ namespace TheLastDrop
                         foreach (var piece in basin.gateObjects) if (piece != null) targets.Add(piece);
                     }
                     break;
+                case "build":
+                case "skill":
+                    AddPurchaseTargets(id);
+                    break;
             }
             outline.SetTargets(targets);
             outline.SetHudTargets(hudTargets);
+        }
+
+        // The menu part to click next: the page tab (and the Skills › / ‹ Build button), the card, or Buy.
+        void AddPurchaseTargets(string stepId)
+        {
+            if (gameMenu == null) return;
+            bool build = stepId == "build";
+            var page = build ? MenuPage.Build : MenuPage.Skills;
+            string upgradeId = build ? BuildUpgradeId : SkillUpgradeId;
+            string variant = PurchaseVariant(stepId, upgradeId, page);
+            if (variant == stepId + ".page")
+            {
+                AddHud(gameMenu.TabRect(page));
+                AddHud(gameMenu.PageButtonRect(page));
+            }
+            else if (variant == stepId + ".card") AddHud(gameMenu.CardRect(upgradeId));
+            else if (variant == stepId + ".buy") AddHud(gameMenu.BuyButtonRect(build ? UpgradeTab.Build : UpgradeTab.Skills));
+        }
+
+        void AddHud(RectTransform rt)
+        {
+            if (rt != null) hudTargets.Add(rt);
         }
 
         void AddPlaceholder(string child)
@@ -718,6 +850,17 @@ namespace TheLastDrop
             tokens["heatMult"] = F(WorldState.IsFinalStage ? b.heatwaveMultStage4 : b.heatwaveMult, "0.#");
             tokens["gameOverLitres"] = F(b.gameOverBelowLiters, "0.#");
             tokens["key"] = skipStepKey.ToString();
+            UpgradeTokens("build", BuildUpgradeId);
+            UpgradeTokens("skill", SkillUpgradeId);
+        }
+
+        // {buildName} {buildCost} {buildEffect} (and the same for skill) from the upgrade list.
+        void UpgradeTokens(string prefix, string upgradeId)
+        {
+            var info = Logic != null ? Logic.Get(upgradeId) : null;
+            tokens[prefix + "Name"] = info != null ? info.Name : upgradeId;
+            tokens[prefix + "Cost"] = info != null ? F(Logic.CostOf(info), "0") : "";
+            tokens[prefix + "Effect"] = info != null ? info.Tooltip : "";
         }
 
         static string F(float v, string format) => v.ToString(format, CultureInfo.InvariantCulture);
@@ -781,6 +924,7 @@ namespace TheLastDrop
         static Player_Manager Player => Player_Manager.instance;
         static PlayerHydration_Manager Hyd => Player != null ? Player.playerHydration_Manager : null;
         static GameResources_Manager Res => GameResources_Manager.instance;
+        static UpgradeLogic Logic => UpgradeManager.Instance != null ? UpgradeManager.Instance.Logic : null;
         static GameClockLogic Clock => GameClock_Manager.Instance != null ? GameClock_Manager.Instance.Clock : null;
         static bool IsNight => GameClock_Manager.Instance != null && GameClock_Manager.Instance.IsNight;
         static Vector3 PlayerPos => Player != null ? Player.transform.position : Vector3.zero;

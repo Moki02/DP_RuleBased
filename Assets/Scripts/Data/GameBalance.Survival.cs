@@ -28,7 +28,7 @@ namespace TheLastDrop
         public float[] lockdownWarnings = { 60f, 40f, 20f, 10f, 5f };
 
         [Tooltip("Litres of unbanked water for each newly revealed floor or room tile (R8.2a).")]
-        [Min(0f)] public float tileReward = 0.03f;
+        [Min(0f)] public float tileReward = 0.06f;
 
         [Tooltip("Safe Return bonus: share of the unbanked water you bring home before the lockdown (R3.5). 0.1 = +10%.")]
         [Range(0f, 1f)] public float safeReturnBonus = 0.1f;

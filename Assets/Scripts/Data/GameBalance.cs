@@ -259,11 +259,11 @@ namespace TheLastDrop
         // ------------------------------------------------------------------ Rewards
         [Header("Rewards (go to unbanked water)")]
         [Tooltip("Section mapped reward per zone: [0] zone 1, [1] zone 2, [2] zone 3.")]
-        public float[] sectionReward = { 2f, 3f, 4f };
+        public float[] sectionReward = { 4f, 6f, 8f };
 
         [Tooltip("Whole-maze map % thresholds (0-1) and their rewards, same order.")]
         public float[] milestonePercents = { 0.25f, 0.5f, 0.75f, 1f };
-        public float[] milestoneRewards = { 10f, 15f, 20f, 30f };
+        public float[] milestoneRewards = { 20f, 30f, 40f, 60f };
 
         [Tooltip("First-open reward for a minigame (valve) gate in litres, per zone: [0] zone 1, [1] zone 2, [2] zone 3 (R8.8). Paid once into unbanked water.")]
         public float[] gateReward = { 2f, 2f, 3f };

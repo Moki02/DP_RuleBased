@@ -3,7 +3,7 @@
 // Ties the survival loop together in the maze game:
 //   (GameBalance > Survival On itself is applied by GameResources_Manager and
 //    PlayerHydration_Manager: drain on, canteen runs out.)
-//   - pays 0.03 L of unbanked water for every new floor or room tile seen (R8.2a), using
+//   - pays 0.06 L of unbanked water for every new floor or room tile seen (R8.2a), using
 //     MapReveal.TileSeen (not fired by loading a save or by debug key 0, so never paid twice);
 //   - banks unbanked water the moment the player walks into the hub, with the +10% Safe
 //     Return bonus if it's still daytime (R3.5), and shows "+X L banked"; what doesn't fit

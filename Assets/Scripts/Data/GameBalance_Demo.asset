@@ -197,19 +197,19 @@ MonoBehaviour:
   markerLimit: 3
   markerLimitLandmarks: 8
   sectionReward:
-  - 2
-  - 3
   - 4
+  - 6
+  - 8
   milestonePercents:
   - 0.25
   - 0.5
   - 0.75
   - 1
   milestoneRewards:
-  - 10
-  - 15
   - 20
   - 30
+  - 40
+  - 60
   gateReward:
   - 2
   - 2

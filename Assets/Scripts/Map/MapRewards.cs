@@ -10,16 +10,16 @@
 // never pay. Which rewards were paid is saved, so nothing ever pays twice (R8.28).
 // A survivor note that reveals tiles (R8.17) calls CheckTiles() itself; it only checks
 // when the note revealed tiles that were still black.
-// SurvivalDirector listens to the same TileSeen event and pays the separate 0.03 L per new
+// SurvivalDirector listens to the same TileSeen event and pays the separate 0.06 L per new
 // tile (R8.2a). The two rewards add up on purpose (R8.2a: "R8.2 and R8.3 still pay on top").
 //
 // ASSUMPTION: sections are slices by angle (see MazeSections.cs); the CSV has no section codes.
 //
 // DESIGN RULES:
 //   R8.2  Section mapped at 75% of its floor (V5 Cartographer: 60%, effect "sectionMappedFrac").
-//         Reward 2 L in zone 1, 3 L in zone 2 (sectionReward), × 1.5 with V4 Surveyor
+//         Reward 4 L in zone 1, 6 L in zone 2 (sectionReward), × 1.5 with V4 Surveyor
 //         (effect "sectionRewardMult").
-//   R8.3  Map 25% +10 L, 50% +15 L, 75% +20 L, 100% +30 L (milestonePercents / milestoneRewards).
+//   R8.3  Map 25% +20 L, 50% +30 L, 75% +40 L, 100% +60 L (milestonePercents / milestoneRewards).
 //   R8.28 Mapping rewards never pay twice.
 //
 // HOW TO USE: nothing. It adds itself to the game scene (AutoSystems) and finds the map.

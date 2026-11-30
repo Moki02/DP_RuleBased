@@ -17,6 +17,7 @@ MonoBehaviour:
   stuckHint: Stuck? Press <b>{key}</b> to skip this step.
   lockedToast: '{what} opens later in the tutorial.'
   skipButtonLabel: Skip tutorial
+  giftToast: '+{litres} L Clean Storage for the {name}.'
   deathTitle: YOU COLLAPSED
   deathLostHeading: LOST
   deathKeptHeading: KEPT
@@ -108,9 +109,38 @@ MonoBehaviour:
     card: 'Water you earn out here is <b>unbanked</b>: walk back into the hub to
       keep it. Home before night: +{safeBonus}%.'
   - id: build
-    objective: 'Open Build and Skills: press <b>Tab</b>.'
-    card: Spend Clean Storage on <b>Build</b> items and <b>Skills</b>. Tab opens
-      them (only at the hub); the clock stops while they're open.
+    objective: 'Buy your first upgrade: press <b>Tab</b> to open Build.'
+    card: 'Clean Storage pays for <b>Build</b> items, which improve your hub. Here are <b>{buildCost} L</b> for the <b>{buildName}</b>: {buildEffect} You buy only at the hub; the clock stops while the menu is open.'
+  - id: build.page
+    objective: 'Click the <b>BUILD</b> tab.'
+    card:
+  - id: build.card
+    objective: 'Click the <b>{buildName}</b> card.'
+    card:
+  - id: build.buy
+    objective: 'Click <b>Buy for {buildCost} L</b>. Purchases are permanent.'
+    card:
+  - id: build.away
+    objective: 'Go back to the hub to buy the <b>{buildName}</b>.'
+    card:
+  - id: skill
+    objective: 'Learn your first skill: press <b>Tab</b>, then open Skills.'
+    card: '<b>Skills</b> improve you, and also cost Clean Storage. Here are <b>{skillCost} L</b> for the <b>{skillName}</b>: {skillEffect}'
+  - id: skill.page
+    objective: 'Click the <b>SKILLS</b> tab.'
+    card:
+  - id: skill.card
+    objective: 'Click the <b>{skillName}</b> card.'
+    card:
+  - id: skill.buy
+    objective: 'Click <b>Learn for {skillCost} L</b>.'
+    card:
+  - id: skill.away
+    objective: 'Go back to the hub to learn the <b>{skillName}</b>.'
+    card:
+  - id: outro
+    objective:
+    card: '<b>Tutorial complete.</b> You can pump, boil, pour, map and shop. Now find the way out of the maze, before the drought finds you first.'
   - id: dusk
     objective: 
     card: Night is coming. At lockdown every gate shuts and the open maze drains

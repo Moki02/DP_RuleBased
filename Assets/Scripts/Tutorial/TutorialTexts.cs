@@ -62,6 +62,8 @@ namespace TheLastDrop
         public string lockedToast = "{what} opens later in the tutorial.";
         [Tooltip("The pause menu button that ends the tutorial.")]
         public string skipButtonLabel = "Skip tutorial";
+        [Tooltip("Toast when the first-purchase steps give the player the water for their upgrade. {litres} = litres, {name} = the upgrade.")]
+        public string giftToast = "+{litres} L Clean Storage for the {name}.";
 
         [Header("First collapse screen")]
         public string deathTitle = "YOU COLLAPSED";
@@ -162,8 +164,24 @@ namespace TheLastDrop
                 "+{milestones} L at 25 / 50 / 75 / 100% of the maze. Press <b>F</b> to place a marker ({markers} at most)."),
             new Entry("return", "Go back to the hub to bank what you earned.",
                 "Water you earn out here is <b>unbanked</b>: walk back into the hub to keep it. Home before night: +{safeBonus}%."),
-            new Entry("build", "Open Build and Skills: press <b>Tab</b>.",
-                "Spend Clean Storage on <b>Build</b> items and <b>Skills</b>. Tab opens them (only at the hub); the clock stops while they're open."),
+            new Entry("build", "Buy your first upgrade: press <b>Tab</b> to open Build.",
+                "Clean Storage pays for <b>Build</b> items, which improve your hub. Here are <b>{buildCost} L</b> for the " +
+                "<b>{buildName}</b>: {buildEffect} You buy only at the hub; the clock stops while the menu is open."),
+            new Entry("build.page", "Click the <b>BUILD</b> tab.", ""),
+            new Entry("build.card", "Click the <b>{buildName}</b> card.", ""),
+            new Entry("build.buy", "Click <b>Buy for {buildCost} L</b>. Purchases are permanent.", ""),
+            new Entry("build.away", "Go back to the hub to buy the <b>{buildName}</b>.", ""),
+            new Entry("skill", "Learn your first skill: press <b>Tab</b>, then open Skills.",
+                "<b>Skills</b> improve you, and also cost Clean Storage. Here are <b>{skillCost} L</b> for the " +
+                "<b>{skillName}</b>: {skillEffect}"),
+            new Entry("skill.page", "Click the <b>SKILLS</b> tab.", ""),
+            new Entry("skill.card", "Click the <b>{skillName}</b> card.", ""),
+            new Entry("skill.buy", "Click <b>Learn for {skillCost} L</b>.", ""),
+            new Entry("skill.away", "Go back to the hub to learn the <b>{skillName}</b>.", ""),
+
+            new Entry("outro", "",
+                "<b>Tutorial complete.</b> You can pump, boil, pour, map and shop. Now find the way out of the maze, " +
+                "before the drought finds you first."),
 
             // ---------------- Side lessons (shown once, the first time it happens)
             new Entry("dusk", "",

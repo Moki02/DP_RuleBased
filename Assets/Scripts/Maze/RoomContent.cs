@@ -569,7 +569,7 @@ namespace TheLastDrop
 
         // R8.17: Reveal, Marker or Clue. Returns a line for the player, or "".
         // Note: Reveal opens tiles with RevealLocal, which doesn't fire TileSeen, so those tiles
-        // don't pay the 0.03 L tile reward (R8.2a); they can still complete a section or milestone.
+        // don't pay the 0.06 L tile reward (R8.2a); they can still complete a section or milestone.
         string ApplyPayload(int roomIndex, RoomNote note)
         {
             var reveal = tracker != null ? tracker.Reveal : null;

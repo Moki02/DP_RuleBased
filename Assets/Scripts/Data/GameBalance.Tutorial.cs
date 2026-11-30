@@ -48,6 +48,15 @@ namespace TheLastDrop
         [Tooltip("Seconds a side lesson (night, rooms, weather ...) stays on screen if the player doesn't do what it says.")]
         [Min(2f)] public float tutorialLessonSeconds = 9f;
 
+        [Header("Tutorial: first purchases (after the first trip into the maze)")]
+        [Tooltip("Build step: the upgrade the player must buy (an id from BuildAndSkills.csv, e.g. W1 Greased Handle). " +
+                 "Its price is given as Clean Storage when the step starts, and no other card can be bought until it is.")]
+        public string tutorialBuildUpgrade = "W1";
+
+        [Tooltip("Skill step: the skill the player must learn (e.g. E1 Salakot, or V6 Sun Reading). " +
+                 "Its price is given as Clean Storage when the step starts. Pick one with no Needs that fits the starting Clean Storage (25 L).")]
+        public string tutorialSkillUpgrade = "E1";
+
         [Header("Tutorial: first valve minigame (easier, free to fail)")]
         [Tooltip("Green band width (degrees) of the guided first minigame. Normal hub gate: Valve Band At Hub (30).")]
         [Min(1f)] public float tutorialValveBand = 45f;

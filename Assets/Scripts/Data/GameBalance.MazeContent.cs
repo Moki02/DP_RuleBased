@@ -6,7 +6,7 @@
 // so different features can add their numbers without editing the same file.
 //
 // Already in GameBalance.cs (not repeated here): sectionMappedPct (75%), sectionReward
-// (2 / 3 / 4 L), milestonePercents and milestoneRewards (25/50/75/100% -> 10/15/20/30 L).
+// (4 / 6 / 8 L), milestonePercents and milestoneRewards (25/50/75/100% -> 20/30/40/60 L).
 //
 // DESIGN RULES: R8.2 (sections), R8.3 (milestones), R8.12 to R8.16 (rooms).
 //

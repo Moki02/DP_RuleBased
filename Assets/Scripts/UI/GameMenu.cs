@@ -10,7 +10,8 @@
 // only while Build or Skills is open AT THE HUB; the Map page never pauses it.
 // It can't open while the game is paused, in a minigame, collapsed, or behind the title /
 // end screens (MenuState.Enter says no). During the guided tutorial a page it hasn't taught
-// yet stays shut with a toast (TutorialGate.AllowsMenu). If one of those takes over while it's open (for
+// yet stays shut with a toast (TutorialGate.AllowsMenu), and during its first-purchase steps
+// only the card it points at can be bought (TutorialGate.AllowsBuy). If one of those takes over while it's open (for
 // example the player collapses), it closes itself.
 // The menu remembers the last page and the last selected card on each page (MenuMemory),
 // and that memory is saved with the game.
@@ -142,6 +143,8 @@ namespace TheLastDrop
         [Tooltip("{0} = litres missing.")] public string msgShort = "You need {0:0.#} L more in Clean Storage.";
         public string msgCanBuy = "Ready.";
         public string msgNotAtHub = "Go back to the hub to buy.";
+        [Tooltip("Guided tutorial: shown on every card except the one it asks the player to buy.")]
+        public string msgTutorialOnly = "Tutorial: buy the pulsing card first.";
 
         [Header("Layout (column|id:lane:row, ...)")]
         public string[] buildLayout =
@@ -582,6 +585,7 @@ namespace TheLastDrop
                 Set(v.afterText, card.State == CardState.Owned ? "-" : string.Format(m.afterFormat, Mathf.Max(0f, logic.Stored - card.Cost)));
 
                 bool hereOk = m.upgrades.CanBuyHere;
+                bool tutorialOk = TutorialGate.AllowsBuy(info.Id);
                 string message;
                 Color color;
                 switch (card.State)
@@ -591,14 +595,14 @@ namespace TheLastDrop
                     case CardState.NeedsBiggerStorage: message = m.msgBiggerStorage; color = m.warningAmber; break;
                     case CardState.ShortOfWater: message = string.Format(m.msgShort, card.ShortBy); color = m.warningAmber; break;
                     default:
-                        message = hereOk ? m.msgCanBuy : m.msgNotAtHub;
-                        color = hereOk ? m.canBuyBorder : m.warningAmber;
+                        message = !tutorialOk ? m.msgTutorialOnly : hereOk ? m.msgCanBuy : m.msgNotAtHub;
+                        color = hereOk && tutorialOk ? m.canBuyBorder : m.warningAmber;
                         break;
                 }
                 if (v.messageText != null) { v.messageText.text = message; v.messageText.color = color; }
 
                 Set(v.buyLabel, string.Format(tab == UpgradeTab.Build ? m.buyFormat : m.learnFormat, card.Cost));
-                if (v.buyButton != null) v.buyButton.interactable = card.State == CardState.CanBuy && hereOk;
+                if (v.buyButton != null) v.buyButton.interactable = card.State == CardState.CanBuy && hereOk && tutorialOk;
             }
 
             // True if this sprite is one of the upgrade icons (so a previous card's icon is cleared).
@@ -613,6 +617,34 @@ namespace TheLastDrop
                 // No confirm dialog (R7.4): buying is instant and permanent.
                 if (!string.IsNullOrEmpty(shownId)) menu.upgrades.Buy(shownId);
             }
+        }
+
+        // ------------------------------------------------------------------ For the tutorial
+
+        /// <summary>The id of the selected card ("" if none).</summary>
+        public string SelectedId => selected ?? "";
+
+        /// <summary>The header tab button of a page (null if the prefab has none).</summary>
+        public RectTransform TabRect(MenuPage page) =>
+            tabs.TryGetValue(page, out var t) && t.button != null ? (RectTransform)t.button.transform : null;
+
+        /// <summary>The "Skills ›" (page = Skills) or "‹ Build" (page = Build) button that goes to that page.</summary>
+        public RectTransform PageButtonRect(MenuPage page)
+        {
+            if (view == null) return null;
+            var b = page == MenuPage.Skills ? view.toSkillsButton : page == MenuPage.Build ? view.toBuildButton : null;
+            return b != null ? (RectTransform)b.transform : null;
+        }
+
+        /// <summary>The card of an upgrade id (null if it isn't on a page).</summary>
+        public RectTransform CardRect(string id) => id != null && cards.TryGetValue(id, out var c) ? c.Rect : null;
+
+        /// <summary>The Buy / Learn button of the Build or Skills page.</summary>
+        public RectTransform BuyButtonRect(UpgradeTab tab)
+        {
+            if (view == null) return null;
+            var d = tab == UpgradeTab.Build ? view.buildDetail : view.skillsDetail;
+            return d != null && d.buyButton != null ? (RectTransform)d.buyButton.transform : null;
         }
 
         // True if the default TMP font (or its fallbacks) can draw every character of s.

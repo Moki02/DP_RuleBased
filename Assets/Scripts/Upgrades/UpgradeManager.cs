@@ -145,7 +145,8 @@ namespace TheLastDrop
         public BuyResult Buy(string id)
         {
             if (Logic == null) return BuyResult.UnknownId;
-            var result = Logic.Buy(id, PlayerAtHub, balance.allowBuyingAnywhere);
+            // Guided tutorial: only the card it points at can be bought for now.
+            var result = TutorialGate.AllowsBuy(id) ? Logic.Buy(id, PlayerAtHub, balance.allowBuyingAnywhere) : BuyResult.NotAvailable;
             Debug.Log($"[Upgrades] Buy {id}: {result}. Clean Storage {Logic.Stored:0.#} / {Logic.Cap:0.#} L.", this);
             Purchased?.Invoke(id, result);
             return result;

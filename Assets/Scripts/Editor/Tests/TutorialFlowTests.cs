@@ -268,10 +268,25 @@ namespace TheLastDrop
         }
 
         [Test]
+        public void AllowsBuy_OnlyTheTutorialCard_WhileItAsks()
+        {
+            var old = TutorialGate.BuyCheck;
+            try
+            {
+                TutorialGate.BuyCheck = null;
+                Assert.IsTrue(TutorialGate.AllowsBuy("S2"), "no tutorial: anything can be bought");
+                TutorialGate.BuyCheck = id => id == "W1";
+                Assert.IsTrue(TutorialGate.AllowsBuy("W1"));
+                Assert.IsFalse(TutorialGate.AllowsBuy("S2"));
+            }
+            finally { TutorialGate.BuyCheck = old; }
+        }
+
+        [Test]
         public void EveryStepAndLesson_HasDefaultWords()
         {
             var texts = ScriptableObject.CreateInstance<TutorialTexts>();
-            string[] steps = { "move", "pump", "rawBasin", "pot", "storage", "hud", "tap", "gatePour", "valve", "maze", "map", "return", "build" };
+            string[] steps = { "move", "pump", "rawBasin", "pot", "storage", "hud", "tap", "gatePour", "valve", "maze", "map", "return", "build", "skill" };
             foreach (var id in steps)
             {
                 Assert.IsFalse(string.IsNullOrEmpty(texts.Get(id).objective), id + " has an objective");
@@ -279,9 +294,11 @@ namespace TheLastDrop
             }
             string[] cards = { "dusk", "lockdown", "room", "roomDoor", "sick", "bank", "valveGrate", "zone2", "stage", "calamity",
                                "weather.storm", "weather.heat", "weather.calm", "dehydrated", "valve.play", "valve.miss",
-                               "death.lost", "death.kept", "death.next" };
+                               "death.lost", "death.kept", "death.next", "outro" };
             foreach (var id in cards) Assert.IsFalse(string.IsNullOrEmpty(texts.Get(id).card), id + " has words");
-            string[] objectives = { "goal", "pot.empty", "hud.full", "gatePour.night", "valve.night", "maze.go", "maze.night" };
+            string[] objectives = { "goal", "pot.empty", "hud.full", "gatePour.night", "valve.night", "maze.go", "maze.night",
+                                    "build.page", "build.card", "build.buy", "build.away",
+                                    "skill.page", "skill.card", "skill.buy", "skill.away" };
             foreach (var id in objectives) Assert.IsFalse(string.IsNullOrEmpty(texts.Get(id).objective), id + " has an objective");
             Object.DestroyImmediate(texts);
         }

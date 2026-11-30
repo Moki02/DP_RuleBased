@@ -7,6 +7,8 @@
 //                           until their step (ReportBlocked shows a toast saying why).
 //   - EasyMinigame(basin)   LockBasin_Manager: the guided first valve minigame is easier and
 //                           free to fail (EasySettings gives its band and needle speed).
+//   - AllowsBuy(id)         UpgradeManager / GameMenu: during the guided first Build and Skill
+//                           purchases only the card the tutorial points at can be bought.
 // When no tutorial is running every answer is "yes" / "normal game".
 //
 // Which feature each interactable belongs to is FeatureOf below: the pump, the tap, lock
@@ -35,6 +37,9 @@ namespace TheLastDrop
         /// <summary>Set by the running tutorial: shows why a menu didn't open.</summary>
         public static Action<TutorialFeature> Blocked;
 
+        /// <summary>Set by the running tutorial: true if this upgrade id may be bought now. Null = any.</summary>
+        public static Func<string, bool> BuyCheck;
+
         // Static fields survive between Play sessions when domain reload is off: start clean.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -42,7 +47,11 @@ namespace TheLastDrop
             FeatureCheck = null;
             EasyMinigameCheck = null;
             Blocked = null;
+            BuyCheck = null;
         }
+
+        /// <summary>True if this upgrade may be bought now (the guided first purchases allow only their card).</summary>
+        public static bool AllowsBuy(string upgradeId) => BuyCheck == null || BuyCheck(upgradeId);
 
         /// <summary>True if a feature may be used now.</summary>
         public static bool Allows(TutorialFeature feature) => FeatureCheck == null || FeatureCheck(feature);

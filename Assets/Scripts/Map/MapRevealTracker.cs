@@ -9,7 +9,7 @@
 //
 // HOW TO USE: put this on the "Systems" object and drag the Maze object into "Maze".
 // The map screen reads "Reveal" from here. Every tile the player sees for the first time
-// fires MapReveal.TileSeen, which pays the 0.03 L tile reward (SurvivalDirector, R8.2a) and
+// fires MapReveal.TileSeen, which pays the 0.06 L tile reward (SurvivalDirector, R8.2a) and
 // the section / milestone rewards (MapRewards, R8.2, R8.3). Debug key 0 (RevealAll) and
 // loading a save don't fire it, so they never pay.
 // HOW TO EDIT: look-ahead and marker limits are in GameBalance ("Map reveal" and
