@@ -165,7 +165,7 @@ RectTransform:
   m_GameObject: {fileID: 651624661831731702}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.88509, y: 0.88509, z: 0.88509}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7211619800888322943}
@@ -295,14 +295,14 @@ MonoBehaviour:
       m_Calls: []
   m_text: HOW TO PLAY
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: cee1dfb13439ced489adf2ee71d81e6a, type: 2}
-  m_sharedMaterial: {fileID: -6490432780816984706, guid: cee1dfb13439ced489adf2ee71d81e6a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b873f60997e906d478957991ffd1fd9e, type: 2}
+  m_sharedMaterial: {fileID: -6490432780816984706, guid: b873f60997e906d478957991ffd1fd9e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4293324789
   m_fontColor: {r: 0.9607843, g: 0.9372549, b: 0.9019608, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -474,7 +474,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 590, y: 262}
+  m_AnchoredPosition: {x: 590, y: 310}
   m_SizeDelta: {x: 1000, y: 40}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &5075208732541471818
@@ -514,7 +514,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4287401100
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -648,7 +648,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -366}
+  m_AnchoredPosition: {x: 0, y: -402}
   m_SizeDelta: {x: 860, y: 300}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &4357119828993048004
@@ -801,7 +801,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 56029105018886093}
   m_HandleRect: {fileID: 7612080027318577241}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -882,7 +882,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4292467161
+    rgba: 4293324789
   m_fontColor: {r: 0.9607843, g: 0.9372549, b: 0.9019608, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
